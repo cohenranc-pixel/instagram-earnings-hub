@@ -32,6 +32,13 @@ export const fetchEarningsCalendar = async (
 
   const data = await response.json();
 
+  // FMP returns HTTP 200 even for errors — detect the error envelope
+  if (data && typeof data === 'object' && !Array.isArray(data)) {
+    const msg: string =
+      data['Error Message'] ?? data['message'] ?? data['error'] ?? 'Unexpected response from FMP API';
+    throw new Error(msg);
+  }
+
   if (!Array.isArray(data)) {
     throw new Error('Unexpected response from earnings calendar API');
   }

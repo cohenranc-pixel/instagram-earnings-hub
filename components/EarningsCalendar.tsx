@@ -11,6 +11,7 @@ const EarningsCalendar: React.FC<EarningsCalendarProps> = ({ onSelectCompany }) 
   const [entries, setEntries] = useState<EarningsEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [range, setRange] = useState<'today' | 'week'>('today');
   const [fmpApiKey, setFmpApiKey] = useState<string>(
@@ -36,15 +37,24 @@ const EarningsCalendar: React.FC<EarningsCalendarProps> = ({ onSelectCompany }) 
       const data = await fetchEarningsCalendar(from, to, fmpApiKey);
       setEntries(data);
     } catch (e: any) {
+      const rawMsg: string = e?.message ?? '';
+      const isDemoKey = fmpApiKey === 'demo';
+      const isKeyError =
+        rawMsg.toLowerCase().includes('api key') ||
+        rawMsg.toLowerCase().includes('invalid') ||
+        rawMsg.toLowerCase().includes('unauthorized');
+
       setError(
-        fmpApiKey === 'demo'
+        isDemoKey
           ? 'Demo key has limited usage. Add your free FMP API key for reliable access.'
+          : isKeyError
+          ? `FMP: ${rawMsg}`
           : 'Could not load earnings data. Please check your API key.'
       );
     } finally {
       setLoading(false);
     }
-  }, [range, fmpApiKey]);
+  }, [range, fmpApiKey, reloadTick]);
 
   useEffect(() => {
     load();
@@ -57,6 +67,8 @@ const EarningsCalendar: React.FC<EarningsCalendarProps> = ({ onSelectCompany }) 
     setFmpApiKey(key);
     setShowApiInput(false);
     setApiKeyDraft('');
+    // Force a reload even if the key value didn't change
+    setReloadTick(t => t + 1);
   };
 
   const filtered = entries.filter(e =>
