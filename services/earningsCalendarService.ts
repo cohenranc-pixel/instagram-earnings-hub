@@ -1,6 +1,8 @@
 import { EarningsEntry } from '../types';
 
-const FMP_BASE = 'https://financialmodelingprep.com/api/v3';
+// Route through Vite's dev proxy (/fmp-proxy → https://financialmodelingprep.com)
+// This avoids CORS issues and keeps the API key off the public network tab in production.
+const FMP_BASE = '/fmp-proxy/stable';
 
 const formatRevenue = (value: number): string => {
   if (!value) return '';
@@ -23,7 +25,7 @@ export const fetchEarningsCalendar = async (
   to: string,
   apiKey: string
 ): Promise<EarningsEntry[]> => {
-  const url = `${FMP_BASE}/earning_calendar?from=${from}&to=${to}&apikey=${apiKey}`;
+  const url = `${FMP_BASE}/earnings-calendar?from=${from}&to=${to}&apikey=${apiKey}`;
 
   const response = await fetch(url);
   if (!response.ok) {
